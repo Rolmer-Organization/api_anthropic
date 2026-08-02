@@ -28,10 +28,20 @@ jobs:
       # ANTHROPIC_API_KEY e obrigatoria na Settings (app/configs/config.py) so
       # para a aplicacao inicializar - usamos um valor fake, ja que os testes
       # marcados como "eval" (que chamam a API de verdade) sao excluidos aqui.
+      #
+      # Hoje todos os testes do repo sao "eval", entao "not eval" nao coleta
+      # nenhum teste - pytest retorna exit code 5 ("no tests collected")
+      # nesse caso, que tratamos como ok ate a suite ganhar testes rapidos.
       - name: Rodar testes (exclui evals que chamam a API real)
         env:
           ANTHROPIC_API_KEY: dummy-key-for-ci
-        run: pytest -m "not eval"
+        run: |
+          pytest -m "not eval"; codigo=$?
+          if [ "$codigo" -eq 5 ]; then
+            echo "Nenhum teste rapido coletado ainda - ok por enquanto."
+            exit 0
+          fi
+          exit "$codigo"
 
   prompt-evals:
     name: Avaliacao de prompts (API real)
