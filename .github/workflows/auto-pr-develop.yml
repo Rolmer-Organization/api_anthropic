@@ -1,0 +1,39 @@
+name: Auto PR para develop
+
+# Regra do projeto: toda branch cujo nome comeca com "feat" (feat/..., feature/...)
+# deve abrir PR para "develop" assim que receber um push - sem precisar abrir
+# o PR manualmente no GitHub.
+on:
+  push:
+    branches:
+      - 'feat**'
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  open-pr:
+    name: Abrir PR para develop
+    runs-on: ubuntu-latest
+    # push com delete=true e quando a branch foi apagada, nao quando foi criada/atualizada.
+    if: github.event.deleted == false
+    steps:
+      - name: Checkout do codigo
+        uses: actions/checkout@v4
+
+      - name: Criar PR para develop (se ainda nao existir um aberto)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          existentes=$(gh pr list --repo "$GITHUB_REPOSITORY" --base develop --head "${{ github.ref_name }}" --state open --json number --jq 'length')
+          if [ "$existentes" -gt 0 ]; then
+            echo "Ja existe um PR aberto de ${{ github.ref_name }} para develop."
+          else
+            gh pr create \
+              --repo "$GITHUB_REPOSITORY" \
+              --base develop \
+              --head "${{ github.ref_name }}" \
+              --title "${{ github.ref_name }}" \
+              --body "PR aberto automaticamente ao detectar push em uma branch iniciada com \"feat\"."
+          fi
