@@ -36,7 +36,7 @@ jobs:
         env:
           ANTHROPIC_API_KEY: dummy-key-for-ci
         run: |
-          pytest -m "not eval"; codigo=$?
+          pytest -m "not eval" && codigo=0 || codigo=$?
           if [ "$codigo" -eq 5 ]; then
             echo "Nenhum teste rapido coletado ainda - ok por enquanto."
             exit 0
