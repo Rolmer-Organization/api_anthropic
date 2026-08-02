@@ -1,0 +1,22 @@
+# Bytecode compilado pelo Python - gerado automaticamente a cada import,
+# nao e codigo-fonte e nao deve ser versionado.
+__pycache__/
+*.pyc
+*.pyo
+
+# Ambiente virtual - especifico da maquina, recriado com
+# "python -m venv venv" + "pip install -r requirements.txt".
+venv/
+.venv/
+
+# Segredos (ANTHROPIC_API_KEY etc.) - nunca versionar.
+.env
+
+# Cache do pytest.
+.pytest_cache/
+
+# Configuracao local do Claude Code - especifica da maquina/usuario.
+.claude/settings.local.json
+
+# Arquivos de bloqueio temporarios do Office (ex: ~$presentation.pptx).
+~$*

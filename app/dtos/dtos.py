@@ -1,0 +1,57 @@
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Usage:
+    """Contagem de tokens retornada pela Anthropic para uma chamada."""
+    input_tokens: int
+    output_tokens: int
+    cache_read_input_tokens: int
+    cache_creation_input_tokens: int
+
+
+@dataclass(frozen=True)
+class ChatRequest:
+    """
+    Retrato imutavel do corpo JSON de POST /chat, ja com os campos
+    extraidos e tipados.
+
+    Construido apos a validacao (MessageHandlerAuxiliar.validate_request),
+    entao os metodos que o recebem podem confiar nos tipos sem checar de novo.
+    """
+    session_id: str
+    user_message: str
+    model: str
+    preset_system_message: str | None = None
+    max_tokens: int | None = None
+    json_only: bool = False
+    stream: bool = False
+    reset: bool = False
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "ChatRequest":
+        return cls(
+            session_id=data.get("session_id"),
+            user_message=data.get("message"),
+            model=data.get("model"),
+            preset_system_message=data.get("preset_system_message"),
+            max_tokens=data.get("max_tokens"),
+            json_only=bool(data.get("json_only", False)),
+            stream=bool(data.get("stream", False)),
+            reset=bool(data.get("reset", False)),
+        )
+
+
+@dataclass(frozen=True)
+class ChatResult:
+    """
+    Retrato imutavel da resposta do modelo, devolvido pelo AnthropicService.
+
+    E o contrato explicito entre o service e o handler: o handler acessa
+    atributos tipados (result.text) em vez de chaves de dict (result["text"]).
+    """
+    text: str
+    id: str
+    model: str
+    stop_reason: str
+    usage: Usage

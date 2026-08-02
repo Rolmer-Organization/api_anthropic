@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chat - Estudo Claude API</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <h1>Chat</h1>
+      <button id="reset-btn" type="button" title="Apaga o historico desta conversa">Nova conversa</button>
+    </header>
+
+    <div id="messages" class="messages"></div>
+
+    <form id="message-form" class="message-form">
+      <select id="preset-select" title="Estilo do assistente para esta conversa">
+        <option value="default">Padrao</option>
+        <option value="general">Assunto geral</option>
+        <option value="reviewer">Revisor de codigo</option>
+        <option value="tutor">Tutor</option>
+        <option value="resumo">Resumo</option>
+      </select>
+      <select id="model-select" title="Modelo da Anthropic usado nesta conversa"></select>
+      <textarea id="message-input" placeholder="Digite sua mensagem..." rows="2" required></textarea>
+      <button id="send-btn" type="submit">Enviar</button>
+    </form>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
