@@ -17,21 +17,6 @@ SYSTEM_PRESETS = {
 }
 
 
-# Mapeia cada modelo aceito pela API para o seu teto de max_tokens (output).
-# Usado na validacao da requisicao: o cliente sempre informa o modelo, e o
-# max_tokens que ele pedir precisa ficar abaixo do teto do modelo escolhido.
-
-MODEL_MAX_TOKENS = {
-    "claude-opus-5": 128_000,
-    "claude-sonnet-5": 128_000,
-    "claude-haiku-4-5": 64_000,
-    "claude-opus-4-8": 128_000,
-    "claude-opus-4-7": 128_000,
-    "claude-opus-4-6": 128_000,
-    "claude-sonnet-4-6": 128_000,
-    "claude-fable-5": 128_000,
-}
-
 # Instrucao anexada ao system prompt quando o cliente pede json_only=true.
 # So torna o JSON provavel - quem garante e a validacao no MessageHandler
 # (_validate_json_result), que confere com json.loads antes de responder.

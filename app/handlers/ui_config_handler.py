@@ -1,5 +1,5 @@
 from flask import jsonify
-from app.services.anthropic_service import MODEL_MAX_TOKENS
+from app.configs.models import MODEL_MAX_TOKENS
 
 
 class UiConfigHandler:
@@ -18,7 +18,7 @@ class UiConfigHandler:
         """Lista os modelos aceitos pela API e o teto de max_tokens de cada um.
 
         A UI usa essa lista para montar o seletor de modelo - assim o front-end
-        nao precisa duplicar o dict MODEL_MAX_TOKENS do anthropic_service.
+        nao precisa duplicar o dict MODEL_MAX_TOKENS de configs/models.py.
         """
         models = [
             {"id": model_id, "max_tokens": max_tokens}
