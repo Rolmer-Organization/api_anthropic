@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import Any
 
 from anthropic import Anthropic
 from app.configs.config import settings
@@ -16,21 +17,6 @@ SYSTEM_PRESETS = {
     "resumo":   "prompts/resumo.v1.md",
 }
 
-
-# Mapeia cada modelo aceito pela API para o seu teto de max_tokens (output).
-# Usado na validacao da requisicao: o cliente sempre informa o modelo, e o
-# max_tokens que ele pedir precisa ficar abaixo do teto do modelo escolhido.
-
-MODEL_MAX_TOKENS = {
-    "claude-opus-5": 128_000,
-    "claude-sonnet-5": 128_000,
-    "claude-haiku-4-5": 64_000,
-    "claude-opus-4-8": 128_000,
-    "claude-opus-4-7": 128_000,
-    "claude-opus-4-6": 128_000,
-    "claude-sonnet-4-6": 128_000,
-    "claude-fable-5": 128_000,
-}
 
 # Instrucao anexada ao system prompt quando o cliente pede json_only=true.
 # So torna o JSON provavel - quem garante e a validacao no MessageHandler
@@ -69,19 +55,6 @@ class AnthropicService:
         json_only: bool = False,
         model: str | None = None,
     ) -> ChatResult:
-        """Recebe a conversa completa (historico + mensagem nova) no formato
-        [{"role": "user"|"assistant", "content": "..."}] e devolve a resposta
-        junto com os metadados retornados pela Anthropic (stop_reason, usage etc.).
-
-        max_tokens e opcional - quando None, usa o valor definido no config.
-        preset_system_message escolhe o system prompt (ver SYSTEM_PRESETS);
-        qualquer valor invalido, nulo ou ausente cai no prompt default.
-        json_only, quando True, anexa a instrucao de resposta-somente-JSON
-        ao system prompt (ver _load_system_prompt) - quem valida de fato o
-        resultado e o MessageHandler, depois que a resposta completa chega.
-        model e opcional - quando None, usa o valor definido no config; a
-        requisicao HTTP sempre informa o modelo (ver MessageHandlerAuxiliar).
-        """
         response = self.client.messages.create(
             model=model if model is not None else self.model,
             max_tokens=max_tokens if max_tokens is not None else self.max_tokens,
@@ -101,18 +74,7 @@ class AnthropicService:
         preset_system_message: str | None = None,
         model: str | None = None,
     ):
-        """Versao streaming do send_message: e um generator.
 
-        Em vez de esperar a resposta completa, produz eventos conforme o
-        modelo gera o texto:
-            - {"type": "text", "text": "..."} para cada pedaco de texto
-            - {"type": "result", "result": ChatResult} uma unica vez, no final,
-              com o texto completo e os metadados (usage, stop_reason etc.)
-
-        O SDK cuida do protocolo de streaming da Anthropic; aqui so
-        percorremos stream.text_stream e, ao final, pegamos a mensagem
-        acumulada com get_final_message().
-        """
         with self.client.messages.stream(
             model=model if model is not None else self.model,
             max_tokens=max_tokens if max_tokens is not None else self.max_tokens,
@@ -127,32 +89,15 @@ class AnthropicService:
         yield {"type": "result", "result": self._build_result(text, final_message)}
 
     def _load_system_prompt(self, preset_system_message: str | None, json_only: bool = False) -> list:
-        """Resolve o preset para o arquivo correspondente e devolve o conteudo
-        no formato de blocos que o campo 'system' aceita, com cache_control.
 
-        Presets desconhecidos, nulos ou ausentes caem no arquivo default -
-        a API nunca rejeita a requisicao por causa do preset.
-        Os caminhos sao relativos a pasta deste arquivo, entao funciona
-        independente do diretorio de onde a aplicacao foi iniciada.
-
-        Quando json_only e True, um segundo bloco com a instrucao de
-        resposta-somente-JSON e anexado apos o preset - isso cria uma
-        entrada de cache propria para essa variante, sem invalidar o cache
-        das chamadas sem json_only (que continuam com o preset sozinho).
-
-        O cache_control marca o ultimo bloco como ponto de cache (prefix
-        caching): a primeira chamada grava o prefixo no cache da Anthropic e
-        as seguintes, com a mesma combinacao de preset + json_only, leem de
-        la com custo reduzido. O resultado aparece na resposta em
-        usage.cache_creation_input_tokens (gravou) e
-        usage.cache_read_input_tokens (leu).
-        """
         relative_path = SYSTEM_PRESETS.get(
-            preset_system_message,
-            SYSTEM_PRESETS[self.default_system_preset],
+            preset_system_message or self.default_system_preset,
+            SYSTEM_PRESETS[self.default_system_preset]
         )
         prompt_file = Path(__file__).parent / relative_path
-        blocks = [{"type": "text", "text": prompt_file.read_text(encoding="utf-8")}]
+        blocks: list[dict[str, Any]] = [
+            {"type": "text", "text": prompt_file.read_text(encoding="utf-8")}
+        ]
 
         if json_only:
             blocks.append({"type": "text", "text": JSON_ONLY_INSTRUCTION})

@@ -16,8 +16,10 @@ class ChatRequest:
     Retrato imutavel do corpo JSON de POST /chat, ja com os campos
     extraidos e tipados.
 
-    Construido apos a validacao (MessageHandlerAuxiliar.validate_request),
-    entao os metodos que o recebem podem confiar nos tipos sem checar de novo.
+    E so um envelope de dados - nao valida nada sozinho. Construido depois
+    que ChatRequestValidator.validate(data) confirma que o corpo e valido
+    (ver app/dtos/chat_request_validator.py) - assim from_dict (e quem
+    recebe o ChatRequest pronto) pode confiar nos tipos sem checar de novo.
     """
     session_id: str
     user_message: str
