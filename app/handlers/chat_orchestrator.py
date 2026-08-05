@@ -37,10 +37,6 @@ class ChatOrchestrator:
         return self.single_response_generator.generate(chat_request, messages, max_tokens)
 
     def build_conversation(self, session_id: str, user_message: str) -> list:
-        """Monta a conversa em memoria
-        - historico do papo no Redis + mensagem nova (dessa chamada)
-        - não grava nada, por enquanto - a persistencia so acontece apos o sucesso total
-        """
         messages = self.store.get_messages(session_id)
         messages.append({"role": "user", "content": user_message})
         return messages

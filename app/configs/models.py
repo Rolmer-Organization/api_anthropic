@@ -9,12 +9,12 @@
 # Colocar a constante aqui evita que uma dessas partes precise importar da
 # outra so por causa dela.
 MODEL_MAX_TOKENS = {
-    "claude-opus-5": 128_000,
-    "claude-sonnet-5": 128_000,
-    "claude-haiku-4-5": 64_000,
-    "claude-opus-4-8": 128_000,
-    "claude-opus-4-7": 128_000,
-    "claude-opus-4-6": 128_000,
-    "claude-sonnet-4-6": 128_000,
-    "claude-fable-5": 128_000,
+    "claude-opus-5": 1000,
+    "claude-sonnet-5": 1000,
+    "claude-haiku-4-5": 500,
+    "claude-opus-4-8": 1000,
+    "claude-opus-4-7": 1000,
+    "claude-opus-4-6": 1000,
+    "claude-sonnet-4-6": 1000,
+    "claude-fable-5": 1000,
 }

@@ -26,7 +26,7 @@ class MessageHandler:
             return jsonify({"error": e.message}), e.status_code
 
     def handle_reset(self):
-        """Zera o historico da sessao sem enviar nenhuma mensagem a Anthropic."""
+
         data = request.get_json(silent=True) or {}
         session_id = data.get("session_id")
 

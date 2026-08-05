@@ -49,10 +49,6 @@ class ChatResponseBuilder:
         return body
 
     def _base_body(self, session_id: str, result: ChatResult, preset_system_message: str | None) -> dict:
-        """Campos comuns aos dois formatos: os dados do ChatResult (menos o
-        texto, que cada formato posiciona de um jeito diferente) mais os
-        dados da sessao.
-        """
         body = asdict(result)
         body.pop("text")
         body["session_id"] = session_id

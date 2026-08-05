@@ -20,10 +20,6 @@ ANTHROPIC_TRANSLATABLE_ERRORS = (
 
 
 class SingleResponseGenerator:
-    """Monta a resposta HTTP tradicional (sem streaming): chama a Anthropic
-    com a conversa ja pronta, valida o JSON quando 'json_only' e pedido,
-    persiste a troca e devolve o corpo da resposta.
-    """
 
     def __init__(self, service: AnthropicService, store: ConversationStore):
         self.service = service
@@ -58,10 +54,6 @@ class SingleResponseGenerator:
         json_only: bool = False,
         model: str | None = None,
     ) -> ChatResult:
-        """Chama o AnthropicService e traduz erros da API para excecoes de
-        dominio (ver anthropic_error_translator.py). Devolve o ChatResult
-        no sucesso.
-        """
         try:
             return self.service.send_message(
                 messages,
@@ -74,21 +66,7 @@ class SingleResponseGenerator:
             raise translate_anthropic_error(e) from e
 
     def parse_json_result(self, text: str):
-        """Garante o requisito de 'json_only': faz o parse do texto devolvido
-        pelo modelo e devolve o objeto Python correspondente (dict/list),
-        nao a string crua.
 
-        Isso importa porque a resposta HTTP final e montada com jsonify: se
-        colocassemos a string crua no campo 'response', o Flask a serializaria
-        como uma string com aspas escapadas (JSON dentro de JSON, tipo
-        "{\\"a\\": 1}"). Usando o objeto ja parseado, 'response' vira JSON
-        aninhado de verdade, sem escapes.
-
-        A instrucao no system prompt torna o JSON provavel, mas nao garantido -
-        quem garante e esse parse. Lanca InvalidJsonResponseError na falha;
-        nesse caso o resultado nao e persistido (mesma regra do call_service:
-        erro nao gera historico).
-        """
         try:
             return json.loads(text)
         except json.JSONDecodeError as e:
@@ -97,9 +75,5 @@ class SingleResponseGenerator:
             ) from e
 
     def persist_exchange(self, session_id: str, user_message: str, assistant_text: str) -> None:
-        """
-        Persiste o par usuario/assistente somente apos o sucesso da chamada,
-        garantindo que o historico nunca fique com mensagem sem resposta.
-        """
         self.store.append_message(session_id, "user", user_message)
         self.store.append_message(session_id, "assistant", assistant_text)
