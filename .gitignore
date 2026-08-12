@@ -9,9 +9,6 @@ __pycache__/
 venv/
 .venv/
 
-# Segredos (ANTHROPIC_API_KEY etc.) - nunca versionar.
-.env
-
 # Cache do pytest.
 .pytest_cache/
 

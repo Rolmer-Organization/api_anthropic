@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 @dataclass(frozen=True)
@@ -16,8 +16,10 @@ class ChatRequest:
     Retrato imutavel do corpo JSON de POST /chat, ja com os campos
     extraidos e tipados.
 
-    Construido apos a validacao (MessageHandlerAuxiliar.validate_request),
-    entao os metodos que o recebem podem confiar nos tipos sem checar de novo.
+    E so um envelope de dados - nao valida nada sozinho. Construido depois
+    que ChatRequestValidator.validate(data) confirma que o corpo e valido
+    (ver app/dtos/chat_request_validator.py) - assim from_dict (e quem
+    recebe o ChatRequest pronto) pode confiar nos tipos sem checar de novo.
     """
     session_id: str
     user_message: str
@@ -27,6 +29,7 @@ class ChatRequest:
     json_only: bool = False
     stream: bool = False
     reset: bool = False
+    tools: list[str] = field(default_factory=list)
 
     @classmethod
     def from_dict(cls, data: dict) -> "ChatRequest":
@@ -39,6 +42,7 @@ class ChatRequest:
             json_only=bool(data.get("json_only", False)),
             stream=bool(data.get("stream", False)),
             reset=bool(data.get("reset", False)),
+            tools=data.get("tools") or [],
         )
 
 

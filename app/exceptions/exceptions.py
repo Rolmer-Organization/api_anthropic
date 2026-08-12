@@ -47,3 +47,17 @@ class InvalidJsonResponseError(ChatError):
 
     def __init__(self, message: str):
         super().__init__(message, 502)
+
+
+class ToolLoopLimitExceededError(ChatError):
+    """O modelo pediu tool_use rodadas demais seguidas para a mesma
+    mensagem, sem nunca chegar numa resposta final.
+
+    E uma trava de seguranca do AnthropicService (ver MAX_TOOL_LOOP_ITERATIONS
+    em anthropic_service.py), nao um erro devolvido pela API - por isso usa
+    502 (mesmo status de AnthropicApiError): do ponto de vista do cliente,
+    o efeito e o mesmo, a conversa com o modelo nao terminou normalmente.
+    """
+
+    def __init__(self, message: str):
+        super().__init__(message, 502)
