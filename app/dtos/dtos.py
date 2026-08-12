@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 @dataclass(frozen=True)
@@ -29,6 +29,7 @@ class ChatRequest:
     json_only: bool = False
     stream: bool = False
     reset: bool = False
+    tools: list[str] = field(default_factory=list)
 
     @classmethod
     def from_dict(cls, data: dict) -> "ChatRequest":
@@ -41,6 +42,7 @@ class ChatRequest:
             json_only=bool(data.get("json_only", False)),
             stream=bool(data.get("stream", False)),
             reset=bool(data.get("reset", False)),
+            tools=data.get("tools") or [],
         )
 
 

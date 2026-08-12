@@ -127,6 +127,20 @@ body {
   background: #f4f1ea;
 }
 
+.tool-use-options {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border: 1px solid #b8ae94;
+  border-radius: 6px;
+  padding: 6px 10px;
+  flex-shrink: 0;
+}
+
+.tool-use-options label {
+  display: block;
+}
+
 #preset-select {
   flex-shrink: 0;
   border: 1px solid #b8ae94;
