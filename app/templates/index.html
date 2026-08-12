@@ -16,6 +16,23 @@
     <div id="messages" class="messages"></div>
 
     <form id="message-form" class="message-form">
+
+      <fieldset id="tool-use-options" class="tool-use-options">
+        <legend>Ferramentas disponiveis</legend>
+        <label>
+          <input type="checkbox" name="tool_use" value="calc" />
+          Calculadora segura
+        </label>
+        <label>
+          <input type="checkbox" name="tool_use" value="weather" />
+          Homem do tempo
+        </label>
+        <label>
+          <input type="checkbox" name="tool_use" value="orders" />
+          Analista de pedidos
+        </label>
+      </fieldset>
+
       <select id="preset-select" title="Estilo do assistente para esta conversa">
         <option value="default">Padrao</option>
         <option value="general">Assunto geral</option>

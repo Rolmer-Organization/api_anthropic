@@ -26,13 +26,14 @@ class SingleResponseGenerator:
         self.store = store
         self.response_builder = ChatResponseBuilder()
 
-    def generate(self, chat_request: ChatRequest, messages: list, max_tokens: int | None):
+    def generate(self, chat_request: ChatRequest, messages: list, max_tokens: int | None, tools: list | None = None):
         result = self.call_service(
             messages,
             max_tokens,
             chat_request.preset_system_message,
             chat_request.json_only,
             chat_request.model,
+            tools,
         )
 
         parsed_json = None
@@ -53,6 +54,7 @@ class SingleResponseGenerator:
         preset_system_message: str | None,
         json_only: bool = False,
         model: str | None = None,
+        tools: list | None = None,
     ) -> ChatResult:
         try:
             return self.service.send_message(
@@ -61,6 +63,7 @@ class SingleResponseGenerator:
                 preset_system_message=preset_system_message,
                 json_only=json_only,
                 model=model,
+                tools=tools,
             )
         except ANTHROPIC_TRANSLATABLE_ERRORS as e:
             raise translate_anthropic_error(e) from e

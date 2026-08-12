@@ -4,6 +4,7 @@ from flask import Response, stream_with_context
 from app.services.anthropic_service import AnthropicService
 from app.persistence.conversation_store import ConversationStore
 from app.dtos.dtos import ChatRequest
+from app.exceptions.exceptions import ChatError
 from app.exceptions.anthropic_error_translator import translate_anthropic_error
 from app.handlers.chat_response_builder import ChatResponseBuilder
 from app.handlers.sse_formatter import format_sse_event
@@ -28,7 +29,7 @@ class StreamResponseGenerator:
         self.store = store
         self.response_builder = ChatResponseBuilder()
 
-    def generate(self, chat_request: ChatRequest, messages: list, max_tokens: int | None):
+    def generate(self, chat_request: ChatRequest, messages: list, max_tokens: int | None, tools: list | None = None):
         """
         stream_with_context mantem o contexto de requisicao do Flask vivo
         enquanto o generator produz eventos - sem ele, o Flask encerraria o
@@ -41,6 +42,7 @@ class StreamResponseGenerator:
             max_tokens,
             chat_request.preset_system_message,
             chat_request.model,
+            tools,
         )
         return Response(stream_with_context(generator), mimetype="text/event-stream")
 
@@ -52,13 +54,16 @@ class StreamResponseGenerator:
         max_tokens: int | None,
         preset_system_message: str | None,
         model: str | None = None,
+        tools: list | None = None,
     ):
         """Generator que converte os eventos do service em linhas SSE.
 
         Protocolo enviado ao cliente (um JSON por evento):
-            - {"type": "delta", "text": "..."}  -> pedaco de texto gerado
-            - {"type": "done", ...}             -> fim; inclui usage, stop_reason etc.
-            - {"type": "error", "error": "..."} -> falha durante o stream
+            - {"type": "delta", "text": "..."}            -> pedaco de texto gerado
+            - {"type": "tool_use", "name", "input"}       -> modelo pediu para chamar uma tool
+            - {"type": "tool_result", "name", "output"}   -> resultado que a tool devolveu
+            - {"type": "done", ...}                       -> fim; inclui usage, stop_reason etc.
+            - {"type": "error", "error": "..."}           -> falha durante o stream
 
         Detalhe importante: como o corpo e enviado aos poucos, o status 200
         e os headers ja foram mandados quando um erro acontece. Nao da mais
@@ -79,10 +84,17 @@ class StreamResponseGenerator:
                 max_tokens=max_tokens,
                 preset_system_message=preset_system_message,
                 model=model,
+                tools=tools,
             ):
                 event_type = event.get("type")
                 if event_type == "text":
                     yield format_sse_event({"type": "delta", "text": event["text"]})
+                    continue
+                if event_type == "tool_use":
+                    yield format_sse_event({"type": "tool_use", "name": event["name"], "input": event["input"]})
+                    continue
+                if event_type == "tool_result":
+                    yield format_sse_event({"type": "tool_result", "name": event["name"], "output": event["output"]})
                     continue
                 if event_type != "result":
                     raise ValueError(f"Evento inesperado do AnthropicService: {event!r}")
@@ -97,6 +109,8 @@ class StreamResponseGenerator:
         except ANTHROPIC_TRANSLATABLE_ERRORS as e:
             translated_error = translate_anthropic_error(e)
             yield format_sse_event({"type": "error", "error": translated_error.message})
+        except ChatError as e:
+            yield format_sse_event({"type": "error", "error": e.message})
         except Exception:
             # Ultimo recurso: qualquer falha nao prevista acima (ex: evento
             # com formato inesperado) tambem vira um evento de erro, nunca

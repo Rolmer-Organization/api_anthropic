@@ -7,6 +7,15 @@ const sendBtnEl = document.getElementById("send-btn");
 const presetSelectEl = document.getElementById("preset-select");
 const modelSelectEl = document.getElementById("model-select");
 const resetBtnEl = document.getElementById("reset-btn");
+const toolUseCheckboxesEl = document.querySelectorAll('input[name="tool_use"]');
+
+// Le os checkboxes marcados (calc, weather, orders - ver index.html) e
+// devolve os values selecionados, na ordem em que aparecem no DOM.
+function getSelectedTools() {
+  return Array.from(toolUseCheckboxesEl)
+    .filter((checkbox) => checkbox.checked)
+    .map((checkbox) => checkbox.value);
+}
 
 // Busca os modelos aceitos pelo backend (ver MODEL_MAX_TOKENS em
 // anthropic_service.py) e monta o seletor. O max_tokens de cada modelo
@@ -68,7 +77,7 @@ function addUsageLine(parentBubble, usage) {
 // via POST - o EventSource nativo do browser so faz GET, entao lemos o
 // corpo manualmente com um ReadableStream e separamos eventos por "\n\n",
 // igual ao protocolo que o MessageHandler._sse escreve no backend.
-async function sendMessage(text, presetSystemMessage, model) {
+async function sendMessage(text, presetSystemMessage, model, tools) {
   const sessionId = getSessionId();
   addBubble("user", text);
 
@@ -87,6 +96,7 @@ async function sendMessage(text, presetSystemMessage, model) {
         model: model,
         preset_system_message: presetSystemMessage,
         stream: true,
+        tools: tools,
       }),
     });
 
@@ -123,6 +133,10 @@ async function sendMessage(text, presetSystemMessage, model) {
           accumulatedText += payload.text;
           assistantBubble.textContent = accumulatedText;
           messagesEl.scrollTop = messagesEl.scrollHeight;
+        } else if (payload.type === "tool_use") {
+          addBubble("system", `Chamando ferramenta "${payload.name}" com ${JSON.stringify(payload.input)}`);
+        } else if (payload.type === "tool_result") {
+          addBubble("system", `Resultado de "${payload.name}": ${payload.output}`);
         } else if (payload.type === "done") {
           if (assistantBubble) addUsageLine(assistantBubble, payload.usage);
         } else if (payload.type === "error") {
@@ -145,7 +159,7 @@ formEl.addEventListener("submit", (event) => {
   if (!text) return;
 
   inputEl.value = "";
-  sendMessage(text, presetSelectEl.value, modelSelectEl.value);
+  sendMessage(text, presetSelectEl.value, modelSelectEl.value, getSelectedTools());
 });
 
 resetBtnEl.addEventListener("click", async () => {

@@ -61,3 +61,11 @@ class ChatRequestValidator:
         #   antes de comecar a enviar ao cliente)
         if bool(data.get("json_only", False)) and bool(data.get("stream", False)):
             raise ValidationError("Os campos 'json_only' e 'stream' nao podem ser usados juntos")
+
+        # - tools e opcional; quando presente, precisa ser uma lista de nomes (string)
+        # - nomes desconhecidos nao sao rejeitados aqui: quem filtra e o ToolsService,
+        #   que so conhece os nomes com declaracao definida (calc, weather, orders)
+        tools = data.get("tools")
+        if tools is not None:
+            if not isinstance(tools, list) or not all(isinstance(t, str) for t in tools):
+                raise ValidationError("Campo 'tools' deve ser uma lista de strings")
